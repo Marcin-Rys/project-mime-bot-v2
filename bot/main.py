@@ -11,6 +11,7 @@ from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
 
+from bot.engine.cooldown_manager import CooldownManager
 from bot.engine.lang_utils import LanguageManager
 
 load_dotenv()
@@ -45,6 +46,8 @@ class MimeBot(commands.Bot):
         self.db_pool: asyncpg.Pool | None = None
 
         self.lang = LanguageManager(default_language="en")
+        self.cooldown = CooldownManager()
+
     async def setup_hook(self) -> None: #Setup hook is  called by discord.py when the bot is ready, but we will do it there , before it gets collecting events
         self.lang.load_from_directory(Path("bot/data/lang"))
         await self._connect_database()

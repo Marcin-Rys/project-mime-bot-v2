@@ -16,6 +16,16 @@ class AutoResponder(commands.Cog):
             return
         if not self.bot.db_pool:
             return
+
+        can_use, reason = await self.bot.cooldown.check_and_record(
+        db_pool=self.bot.db_pool,
+        user_id=message.author.id,
+        guild_id=message.guild.id,
+        module_name="auto_responder",
+        )
+        if not can_use:
+            await message.channel.send(reason, ephemeral=True)
+            return
         
         content = message.content.strip()
         if not content:

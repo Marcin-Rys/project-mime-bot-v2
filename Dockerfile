@@ -21,5 +21,5 @@ COPY db ./db
 # Expose webhook port
 EXPOSE 8001
 
-# Run bot
-CMD ["python", "-m", "bot.main"]
+RUN chmod +x /app/db/db_start.sh
+CMD ["sh", "/app/db/db_start.sh"]

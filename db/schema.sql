@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS module_config (
 
 -- Language config tables --
 
--- Language table GUILDS (for multilingual support)
+    -- Language table GUILDS (for multilingual support)
 CREATE TABLE IF NOT EXISTS guild_translations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     guild_id BIGINT NOT NULL REFERENCES guilds(guild_id) ON DELETE CASCADE,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS guild_translations (
     UNIQUE(guild_id, language, translation_key)
 );
 
--- Language table USERS (for multilingual support)
+    -- Language table USERS (for multilingual support)
 CREATE TABLE IF NOT EXISTS user_language_preferences (
     user_id BIGINT PRIMARY KEY,
     language VARCHAR(32) NOT NULL,          -- User's specified language
@@ -71,6 +71,45 @@ CREATE TABLE IF NOT EXISTS user_language_preferences (
 );
 
 ---- MODULE SPECIFIC TABLES ----
+-- Engine modules
+    --Cooldown module
+CREATE TABLE IF NOT EXISTS cooldown_rules (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    guild_id BIGINT NOT NULL REFERENCES guilds(guild_id) ON DELETE CASCADE,
+    module_name VARCHAR(255) NOT NULL,
+    limit_count INT NOT NULL,
+    period_seconds INT NOT NULL,
+    cooldown_message TEXT DEFAULT NULL, 
+    escalation_action VARCHAR(20) DEFAULT 'none', -- 'none' | 'dm_warning' | 'timeout' 
+    escalation_threshold INT DEFAULT 3, -- Number of cooldown violations before escalation action is taken
+    escalation_message TEXT DEFAULT NULL, -- Message to send when escalation action is triggered
+    timeout_seconds INT DEFAULT 60,
+    warning_retention_seconds INT DEFAULT 86400, -- retention default 24h
+    UNIQUE(guild_id, module_name)
+);
+
+CREATE TABLE IF NOT EXISTS cooldown_usage (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id BIGINT NOT NULL,
+    guild_id BIGINT NOT NULL,
+    module_name VARCHAR(255) NOT NULL,
+    used_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (guild_id) REFERENCES guilds(guild_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS cooldown_warnings (
+    user_id BIGINT NOT NULL,
+    guild_id BIGINT NOT NULL,
+    module_name VARCHAR(255) NOT NULL,
+    warning_count INT DEFAULT 1,
+    last_warning_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (warning count >= 0)
+    FOREIGN KEY (guild_id) REFERENCES guilds(guild_id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, guild_id, module_name)
+);
+
+
+--Feature modules
 CREATE TABLE IF NOT EXISTS module_auto_responder (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     guild_id BIGINT NOT NULL,
@@ -93,15 +132,24 @@ CREATE TABLE IF NOT EXISTS module_auto_responder (
 CREATE INDEX idx_guilds_created ON guilds(created_at);
 CREATE INDEX idx_users_guild ON users(guild_id);
 CREATE INDEX idx_module_config_guild ON module_config(guild_id);
+
 -- index for language tables
 CREATE INDEX idx_guild_translations_guild_lang ON guild_translations(guild_id, language);
 CREATE INDEX idx_user_language_preferences_language ON user_language_preferences(language);
 
 -- index for modules
+    --cooldown manager
+CREATE INDEX IF NOT EXISTS idx_cooldown_rules_guild_module
+    ON cooldown_rules(guild_id, module_name);
+CREATE INDEX IF NOT EXISTS idx_cooldown_usage_lookup
+    ON cooldown_usage(guild_id, module_name, user_id, used_at);
+CREATE INDEX IF NOT EXISTS idx_cooldown_warnings_lookup
+    ON cooldown_warnings(guild_id, module_name, user_id);
+    --auto responder
 CREATE INDEX idx_auto_responder_guild ON module_auto_responder(guild_id);
 CREATE INDEX idx_auto_responder_guild_trigger ON module_auto_responder(guild_id,trigger);
 CREATE INDEX idx_auto_responder_active ON module_auto_responder(guild_id, is_active);
-
+    
 
 
 -- Timestamps update function (for updated_at auto-update)
