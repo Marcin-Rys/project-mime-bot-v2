@@ -24,7 +24,14 @@ class AutoResponder(commands.Cog):
         module_name="auto_responder",
         )
         if not can_use:
-            await message.channel.send(reason, ephemeral=True)
+            try:
+                await message.delete()
+            except discord.Forbidden:
+                pass
+            try:
+                await message.author.send(reason)
+            except discord.Forbidden:
+                await message.reply(reason, mention_author=False)
             return
         
         content = message.content.strip()

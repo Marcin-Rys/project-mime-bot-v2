@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS cooldown_warnings (
     module_name VARCHAR(255) NOT NULL,
     warning_count INT DEFAULT 1,
     last_warning_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CHECK (warning count >= 0)
+    CHECK (warning_count >= 0),
     FOREIGN KEY (guild_id) REFERENCES guilds(guild_id) ON DELETE CASCADE,
     PRIMARY KEY (user_id, guild_id, module_name)
 );
@@ -129,13 +129,13 @@ CREATE TABLE IF NOT EXISTS module_auto_responder (
 
 -- Create indices for better query performance
 -- index for guilds and users
-CREATE INDEX idx_guilds_created ON guilds(created_at);
-CREATE INDEX idx_users_guild ON users(guild_id);
-CREATE INDEX idx_module_config_guild ON module_config(guild_id);
+CREATE INDEX IF NOT EXISTS idx_guilds_created ON guilds(created_at);
+CREATE INDEX IF NOT EXISTS idx_users_guild ON users(guild_id);
+CREATE INDEX IF NOT EXISTS idx_module_config_guild ON module_config(guild_id);
 
 -- index for language tables
-CREATE INDEX idx_guild_translations_guild_lang ON guild_translations(guild_id, language);
-CREATE INDEX idx_user_language_preferences_language ON user_language_preferences(language);
+CREATE INDEX IF NOT EXISTS idx_guild_translations_guild_lang ON guild_translations(guild_id, language);
+CREATE INDEX IF NOT EXISTS idx_user_language_preferences_language ON user_language_preferences(language);
 
 -- index for modules
     --cooldown manager
@@ -146,9 +146,9 @@ CREATE INDEX IF NOT EXISTS idx_cooldown_usage_lookup
 CREATE INDEX IF NOT EXISTS idx_cooldown_warnings_lookup
     ON cooldown_warnings(guild_id, module_name, user_id);
     --auto responder
-CREATE INDEX idx_auto_responder_guild ON module_auto_responder(guild_id);
-CREATE INDEX idx_auto_responder_guild_trigger ON module_auto_responder(guild_id,trigger);
-CREATE INDEX idx_auto_responder_active ON module_auto_responder(guild_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_auto_responder_guild ON module_auto_responder(guild_id);
+CREATE INDEX IF NOT EXISTS idx_auto_responder_guild_trigger ON module_auto_responder(guild_id,trigger);
+CREATE INDEX IF NOT EXISTS idx_auto_responder_active ON module_auto_responder(guild_id, is_active);
     
 
 
@@ -164,22 +164,70 @@ $$ LANGUAGE plpgsql;
 -- Create triggers for auto-update timestamps
 
 -- main config
-CREATE TRIGGER update_guilds_timestamp BEFORE UPDATE ON guilds
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_guilds_timestamp'
+    ) THEN
+        CREATE TRIGGER update_guilds_timestamp BEFORE UPDATE ON guilds
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;
 
-CREATE TRIGGER update_users_timestamp BEFORE UPDATE ON users
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_users_timestamp'
+    ) THEN
+        CREATE TRIGGER update_users_timestamp BEFORE UPDATE ON users
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;
 
-CREATE TRIGGER update_module_config_timestamp BEFORE UPDATE ON module_config
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_module_config_timestamp'
+    ) THEN
+        CREATE TRIGGER update_module_config_timestamp BEFORE UPDATE ON module_config
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;
 
 --translations 
-CREATE TRIGGER update_guild_translations_timestamp BEFORE UPDATE ON guild_translations
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_guild_translations_timestamp'
+    ) THEN
+        CREATE TRIGGER update_guild_translations_timestamp BEFORE UPDATE ON guild_translations
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;
 
-CREATE TRIGGER update_user_language_preferences_timestamp BEFORE UPDATE ON user_language_preferences
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_user_language_preferences_timestamp'
+    ) THEN
+        CREATE TRIGGER update_user_language_preferences_timestamp BEFORE UPDATE ON user_language_preferences
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;
 
---modules
-CREATE TRIGGER update_module_auto_responder_timestamp BEFORE UPDATE ON module_auto_responder
-    FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+-- modules
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'update_module_auto_responder_timestamp'
+    ) THEN
+        CREATE TRIGGER update_module_auto_responder_timestamp BEFORE UPDATE ON module_auto_responder
+            FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+    END IF;
+END;
+$$;

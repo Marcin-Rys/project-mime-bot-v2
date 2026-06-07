@@ -1,5 +1,16 @@
 {
-    "global.errors.generic": "Unexpected error occurred"
-
+    "global.errors.generic": "Unexpected error occurred",
+    
+    "jokes.command.description": "Get a joke!",
+    "jokes.command.option.category": "Optional category of the joke",
+    "jokes.command.option.global_pool": "0 = Guild and global approved jokes (default), 1 = global only, 2 = guild only (not available in DMs)",
+    "jokes.choice.guild_and_global": "Guild and global approved jokes (0)",
+    "jokes.choice.global_only": "Global only jokes (1)",
+    "jokes.choice.guild_only": "Guild only jokes (2)",
+    "jokes.errors.db_unavailable": "Database connection is not available. Please try again later.",
+    "jokes.errors.dm_guild_only": "Guild only jokes are not available in DMs. Please choose a different option.",
+    "jokes.errors.cooldown": "You're on cooldown for this command.",
+    "jokes.errors.db": "An error occurred while fetching a joke. Please try again later.",
+    "jokes.errors.no_results": "No jokes found for the specified criteria."
 
 }

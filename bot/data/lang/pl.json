@@ -1,3 +1,14 @@
 {
-    "global.errors.generic": "Wystąpił nieoczekiwany błąd."
+    "global.errors.generic": "Wystąpił nieoczekiwany błąd.",
+    "jokes.command.description": "Wylosuj dowcip",
+    "jokes.command.option.category": "Kategoria dowcipu(Opcjonalnie)",
+    "jokes.command.option.global_pool": "0 = pula kawałów serwerowych + publicznych, 1 = tylko publiczne kawały, 2 = tylko serwerowe kawały (niedostępne w DM)",
+    "jokes.choice.guild_and_global": "Serwerowe i publicznie dostępne dowcipy (0)",
+    "jokes.choice.global_only": "Tylko publiczne dowcipy (1)",
+    "jokes.choice.guild_only": "Tylko dowcipy serwera (2)",
+    "jokes.errors.db_unavailable": "Połączenie z bazą danych jest chwilowo niedostępne. Spróbuj ponownie później.",
+    "jokes.errors.dm_guild_only": "Dowcipy tylko z serwera nie są dostępne w wiadomościach prywatnych. Wybierz inną opcję.",
+    "jokes.errors.cooldown": "Masz jeszcze cooldown na tę komendę.",
+    "jokes.errors.db": "Wystąpił błąd podczas pobierania dowcipu. Spróbuj ponownie później.",
+    "jokes.errors.no_results": "Nie znaleziono dowcipów dla wybranego filtra."
 }
